@@ -749,6 +749,7 @@ SCRIPTS_TO_RUN = case-warnings.scm uninit1.scm \
   lib-colon1.scm lib-colon2.scm lib-export.scm lib-receive.scm lib-bracket.scm \
   lib-tailcalls.scm nesting-1.scm array1.scm alexp1.scm \
   macros1.scm macros2.scm macros3.scm methods1.scm exception1.scm exception2.scm  \
+  continuations1.scm \
   sva34005.scm sva35362.scm sva36039.scm sva36413.scm sva36556.scm \
   sva36853.scm sva36863.scm sva36917.scm sva37684.scm sva38026.scm \
   sva39060.scm sva39150.scm sva39945.scm sva39940.scm sva39947.scm \
@@ -763,7 +764,7 @@ BUILD_BEFORE_SCRIPTS_TO_RUN = sva46728x.class sva46728z.class
 
 MISC_TESTS_WITH_SRFI64 = \
   srfi-16-test.scm srfi-38-test.scm srfi-64-test.scm srfi-69-test.scm \
-  srfi-101-test.scm srfi-108-test.scm srfi-109-test.scm resolve-uri.scm 
+  srfi-101-test.scm srfi-108-test.scm srfi-109-test.scm resolve-uri.scm
 
 EXTRA_DIST = testing.scm test-utils.scm \
   test.scm case-test.scm num-test.scm numeric-tests.scm quaternion-test.scm \
