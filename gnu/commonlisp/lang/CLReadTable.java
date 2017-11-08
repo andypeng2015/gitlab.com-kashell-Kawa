@@ -9,6 +9,7 @@ import gnu.text.SyntaxException;
 import java.io.IOException;
 import gnu.expr.Keyword;
 import gnu.lists.Pair;
+import gnu.lists.LList;
 
 /**
  * Readtable for Common Lisp syntax.
@@ -78,17 +79,22 @@ class SharpPlus extends ReadTableEntry {
 	if (exp instanceof Symbol)
 	    return CommonLisp.features.get().contains(exp);
 	else if (exp instanceof Pair) {
-	    Pair e = ((Pair)exp);
-	    Object car = e.getCar();
-	    if (car == OR)
-		return e.stream().skip(1).anyMatch(x -> featurep(x));
-	    else if (car == AND)
-		return e.stream().skip(1).allMatch(x -> featurep(x));
-	    else if (car == NOT) {
-		if (e.length() != 2)
-		    throw new RuntimeException("invalid feature expression: "
-					       + exp);
-		return !featurep (e.get(1));
+	    Pair pair = (Pair)exp;
+	    Object head = pair.getCar(), tail = pair.getCdr();
+	    if (head == OR || head == AND) {
+                while (tail instanceof Pair) {
+                    pair = (Pair) tail;
+                    boolean val = featurep(pair.getCar());
+                    if (val == (head == OR))
+                        return val;
+                    tail = pair.getCdr();
+                }
+		if (tail == Pair.Empty) return (head == AND);
+	    }
+	    else if (head == NOT && tail instanceof Pair) {
+		pair = (Pair) tail;
+		if (pair.getCdr() == Pair.Empty)
+		    return !featurep (pair.getCar());
 	    }
 	}
 	throw new RuntimeException("invalid feature expression: " + exp);
