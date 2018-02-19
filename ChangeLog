@@ -1,3 +1,7 @@
+2015-07-07  Andrea Bernardini  <andrebask@gmail.com>
+ 
+    * build.xml (java-classes): Add gnu/expr/continuations.
+ 
 2017-11-21  Sudarshan S Chawathe <chaw@eip10.org>
 
 	* gnu/kawa/slib/srfi14.scm: Change non-tail to tail recursion in
