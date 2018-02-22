@@ -1,8 +1,10 @@
-(module-compile-options full-continuations: #t)
-
-(require <kawa.lib.prim_syntax>)
+(require <kawa.lib.prim_imports>)
 (require <kawa.lib.std_syntax>)
 (require <kawa.lib.lists>)
+(require kawa.lib.syntax)
+(require kawa.lib.scheme.case-lambda)
+
+(module-compile-options full-continuations: #t)
 
 (define map/cc
   (case-lambda
