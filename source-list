@@ -794,6 +794,7 @@ KAWA_STANDARD_JSOURCES =\
   kawa/standard/Scheme.java \
   kawa/standard/set_b.java \
   kawa/standard/sleep.java \
+  kawa/standard/superRef.java \
   kawa/standard/syntax_case.java \
   kawa/standard/syntax_error.java \
   kawa/standard/syntax.java \
