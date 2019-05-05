@@ -15,7 +15,7 @@ public class superRef extends Syntax
       {
         LambdaExp method = tr.curMethodLambda;
         Declaration firstParam = method == null ? null : method.firstDecl();
-        if (firstParam == null || ! firstParam.isThisParameter())
+        if (firstParam == null || ! firstParam.isSuperParameter())
           {
             firstParam = null;
             if (method == null || method.nameDecl == null)
@@ -24,12 +24,12 @@ public class superRef extends Syntax
               tr.error('e', "use of 'super' in a static method");
             else
               {
-                firstParam = new Declaration(ThisExp.THIS_NAME);
+                firstParam = new Declaration(SuperExp.SUPER_NAME);
                 method.add(null, firstParam);
                 method.nameDecl.setFlag(Declaration.NONSTATIC_SPECIFIED);
               }
           }
-        return new ThisExp(firstParam);
+        return new SuperExp(firstParam);
       }
     else
       return tr.syntaxError("super with parameter not implemented");
