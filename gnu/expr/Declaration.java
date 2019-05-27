@@ -821,7 +821,7 @@ public class Declaration extends SourceLocator.Simple
     return symbol == ThisExp.THIS_NAME;
   }
 
-  /** Is this an implicit 'this' parameter? */
+  /** Is this an implicit 'super' parameter? */
   public final boolean isSuperParameter ()
   {
     return symbol == SuperExp.SUPER_NAME;

@@ -1023,7 +1023,7 @@ public class LambdaExp extends ScopeExp {
                 if (param == null) {
                     if (returnType != null)
                         break;
-                } else if (param.isThisParameter()) {
+                } else if (param.isThisParameter() || param.isSuperParameter()) {
                     iarg--;
                     continue;
                 } else if (param.getFlag(Declaration.TYPE_SPECIFIED))
