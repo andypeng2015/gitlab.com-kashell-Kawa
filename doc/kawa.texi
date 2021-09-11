@@ -14361,18 +14361,14 @@ The underlying type is
 @code{double[]} for @code{f32vector}.
 The length field allows a uniform array to only use the
 initial part of the underlying array.  (This can be used
-to support Common Lisp's fill pointer feature.)
-This also allows resizing a uniform vector.  There is no
-Scheme function for this, but you can use the @code{setSize} method:
-@example
-(invoke some-vector 'setSize 200)
-@end example
+to support Common Lisp's fill pointer feature).
 
 If you have a Java array, you can create a uniform vector
 sharing with the Java array:
 @example
-(define arr :: byte[] ((primitive-array-new byte) 10))
-(define vec :: u8vector (make u8vector arr))
+(import (class gnu.lists U8Vector))
+(define arr :: byte[] (byte[] size: 10))
+(define vec :: u8vector (U8Vector arr))
 @end example
 At this point @code{vec} uses @code{arr} for its underlying storage,
 so changes to one affect the other.
