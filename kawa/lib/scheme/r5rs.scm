@@ -7,7 +7,7 @@
 (require kawa.lib.numbers)
 (require kawa.lib.ports)
 (import (except kawa.lib.prim_imports string))
-(require kawa.lib.rnrs.unicode)
+(import (except kawa.lib.rnrs.unicode string-upcase string-downcase string-titlecase string-foldcase))
 (require kawa.lib.strings)
 (require kawa.lib.kawa.mstrings)
 (require kawa.lib.std_syntax)

@@ -45,6 +45,8 @@
          (begin
            (current-handler:set #!null)
            e1 e2 ...)
+         (ex gnu.expr.continuations.Helpers:ContinuationException
+             (primitive-throw ex))
          (ex gnu.kawa.util.ExitCalled
              (primitive-throw ex))
          (ex java.lang.Throwable

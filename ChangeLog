@@ -1,3 +1,7 @@
+2021-08-02 (originally written 2015-07-07)  Andrea Bernardini  <andrebask@gmail.com>
+
+	* build.xml (java-classes): Add gnu/expr/continuations.
+
 2020-01-15  Per Bothner  <per@bothner.com>
 
 	* configure.in (AC_INIT): Set version to 3.1.1.

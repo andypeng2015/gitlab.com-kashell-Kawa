@@ -77,6 +77,12 @@ GNU_EXPR_JSOURCES = \
   gnu/expr/TypeValue.java \
   gnu/expr/VarValueTracker.java
 
+GNU_CONTINUATIONS_JSOURCES = \
+  expr/continuations/Helpers.java \
+  expr/continuations/CallCC.java \
+  expr/continuations/Continuation.java \
+  expr/FragmentAndInstrument.java
+
 JAVAX_SCRIPT_EXTRA = \
   gnu/expr/AbstractScriptEngineFactory.java \
   gnu/expr/KawaScriptBindings.java \
@@ -822,6 +828,7 @@ sources_gnu_core = \
   $(GNU_LISTS_JSOURCES) \
   $(GNU_TEXT_JSOURCES) \
   $(GNU_MAPPING_JSOURCES) \
+  $(GNU_EXPR_JSOURCES) \
   $(GNU_MATH_JSOURCES) \
   $(GNU_EXPR_JSOURCES) \
   $(GNU_KAWA_FORMAT_JSOURCES) \

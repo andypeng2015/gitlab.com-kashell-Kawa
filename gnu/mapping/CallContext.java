@@ -7,6 +7,9 @@ import gnu.lists.*;
 import gnu.expr.Keyword; // FIXME - bad cross-package dependency
 import gnu.expr.Special;
 import gnu.kawa.util.HeapSort;
+import gnu.expr.continuations.Helpers.ContinuationException;
+import gnu.expr.continuations.Helpers.ExitException;
+import gnu.expr.continuations.Continuation;
 /* #ifdef use:java.lang.invoke */
 import java.lang.invoke.*;
 /* #else */
@@ -134,7 +137,7 @@ public class CallContext // implements Runnable
     public int getMode() { return matchState; }
    
     //boolean throwOnMatchError;
-    //boolean matchOnly;
+
     // Maybe:
     // int argState;
     // argState >= 0: number of args until first key arg (i.e. count-next)
@@ -574,18 +577,48 @@ public class CallContext // implements Runnable
     }
     */
 
-   public void runUntilDone()  throws Throwable
-    {
-    for (;;)
-      {
-        MethodHandle handle = applyMethod;
-	if (handle == null)
-	      break;
-	this.applyMethod = null;
-        rewind(MATCH_THROW_ON_EXCEPTION);
-        Object ignored = handle.invokeExact(proc, this);
-      }
-  }
+    private int depth = 0;
+
+    public void runUntilDone()  throws Throwable {
+        int currentDepth = depth;
+        try {
+            depth++;
+            for (;;) {
+                MethodHandle handle = applyMethod;
+                if (handle == null)
+                    break;
+                this.applyMethod = null;
+                rewind(MATCH_THROW_ON_EXCEPTION);
+                try {
+                    Object ignored = handle.invokeExact(proc, this);
+                } catch (ExitException ee) {
+                    if (currentDepth != 0) {
+                        throw ee;
+                    }
+                    setupApply(ee.thunk, null);
+                } catch (ContinuationException sce) {
+                    if (currentDepth != 0) {
+                        throw sce;
+                    }
+                    // assemble the list of frames in a Continution Object.
+                    final Continuation k = sce.toContinuation();
+
+                    // send to the top level handler a computation that will
+                    // resume the captured continuation.
+                    Procedure f = new Procedure0() {
+
+                            public Object apply0() throws Throwable {
+                                return k.resume(k);
+                            }
+                        };
+
+                    setupApply(f);
+                }
+            }
+        } finally {
+            depth--;
+        }
+    }
 
   /** Setup routine before calling a method that takes a CallContext.
    * The compiler emits a call to this before a call to a method that takes
@@ -640,9 +673,19 @@ public class CallContext // implements Runnable
         }
     }
 
-    /** Run until no more continuations, returning final result.
-     * Assume that the current applyHandle is from proc. */
+
     public final Object runUntilValue() throws Throwable {
+        return runUntilValue(true);
+    }
+
+    /** Run until no more continuations, returning final result.
+     * Assume that the current applyHandle is from proc.
+     *
+     * If allowSkipTrampoline is true, procedures with default applyToConsumer implementation
+     * can return directy. Skipping cannot be done when using reified continuations, however,
+     * because runUntilDone doubles as a top level from which continuations are invoked
+     */
+    public final Object runUntilValue(boolean allowSkipTrampoline) throws Throwable {
         // Functionally equivalent to the following, but more efficient.
         // int saved = startFromContext();
         // try {
@@ -651,7 +694,7 @@ public class CallContext // implements Runnable
         //     cleanupFromContext(saved);
         // throw ex;
         // }
-        if (proc != null && applyMethod == Procedure.applyToConsumerDefault) {
+        if (allowSkipTrampoline && proc != null && applyMethod == Procedure.applyToConsumerDefault) {
             applyMethod = null;
             return proc.applyToObjectMethod.invokeExact(proc, this);
         }
