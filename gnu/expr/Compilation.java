@@ -458,6 +458,8 @@ public class Compilation implements SourceLocator
   /* Classes, fields, and methods used wgen usingCPStyle". */
   public static ClassType typeCallContext
     = ClassType.make("gnu.mapping.CallContext");
+  public static ClassType typeGenericProc
+    = ClassType.make("gnu.expr.GenericProc");
   public static final ClassType typeConsumer
     = ClassType.make("gnu.lists.Consumer");
   public static Method getCallContextInstanceMethod
