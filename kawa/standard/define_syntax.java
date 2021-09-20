@@ -34,21 +34,6 @@ public class define_syntax extends Syntax
         this(name, hygienic ? Macro.HYGIENIC : 0);
     }
 
-    static ClassType typeMacro = ClassType.make("kawa.lang.Macro");
-    static PrimProcedure makeHygienic
-        = new PrimProcedure(typeMacro.getDeclaredMethod("make", 3));
-    static PrimProcedure makeNonHygienic
-        = new PrimProcedure(typeMacro.getDeclaredMethod("makeNonHygienic", 3));
-    static PrimProcedure makeSkipScanForm
-        = new PrimProcedure(typeMacro.getDeclaredMethod("makeSkipScanForm", 3));
-    static PrimProcedure setCapturedScope
-        = new PrimProcedure(typeMacro.getDeclaredMethod("setCapturedScope", 1));
-    static {
-        makeHygienic.setSideEffectFree();
-        makeNonHygienic.setSideEffectFree();
-        makeSkipScanForm.setSideEffectFree();
-    }
-
     public void scanForm(Pair st, ScopeExp defs, Translator tr) {
         SyntaxForm syntax = null;
         Object st_cdr = st.getCdr();
@@ -81,7 +66,7 @@ public class define_syntax extends Syntax
         }
 
         Declaration decl = tr.define(name, nameSyntax, defs);
-        decl.setType(typeMacro); 
+        decl.setType(Macro.typeMacro);
         tr.push(decl);
 
         Macro savedMacro = tr.currentMacroDefinition;
@@ -111,7 +96,7 @@ public class define_syntax extends Syntax
             if (tr.immediate) {
                 Expression[] args =
                     { new ReferenceExp(decl), new QuoteExp(defs) };
-                tr.pushForm(new ApplyExp(setCapturedScope, args));
+                tr.pushForm(new ApplyExp(Macro.setCapturedScope, args));
             }
         } else {
             macro.rewriteIfNeeded();
@@ -133,9 +118,9 @@ public class define_syntax extends Syntax
                     macro.rewriteIfNeeded();
                     Expression rule = (Expression) macro.expander;
                     Procedure makeMacroProc =
-                        (flags & Macro.SKIP_SCAN_FORM) != 0 ? makeSkipScanForm
-                        : (flags & Macro.HYGIENIC) != 0 ? makeHygienic
-                        : makeNonHygienic;
+                        (flags & Macro.SKIP_SCAN_FORM) != 0 ? Macro.makeSkipScanForm
+                        : (flags & Macro.HYGIENIC) != 0 ? Macro.makeHygienic
+                        : Macro.makeNonHygienic;
                     if (defs instanceof ModuleExp)
                         rule = new ApplyExp(makeMacroProc,
                                             new QuoteExp(name),
