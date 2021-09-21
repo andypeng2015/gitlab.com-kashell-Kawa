@@ -50,6 +50,6 @@ public class CallCC extends Procedure1 {
             };
         CallContext ctx = CallContext.getInstance();
         ctx.setupApply(p);
-        return ctx.runUntilValue(false);
+        return ctx.runUntilValueForceTrampoline();
     }
 }

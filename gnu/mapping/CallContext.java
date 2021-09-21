@@ -675,7 +675,11 @@ public class CallContext // implements Runnable
 
 
     public final Object runUntilValue() throws Throwable {
-        return runUntilValue(true);
+        return runUntilValueImpl(true);
+    }
+
+    public final Object runUntilValueForceTrampoline() throws Throwable {
+        return runUntilValueImpl(false);
     }
 
     /** Run until no more continuations, returning final result.
@@ -684,8 +688,11 @@ public class CallContext // implements Runnable
      * If allowSkipTrampoline is true, procedures with default applyToConsumer implementation
      * can return directy. Skipping cannot be done when using reified continuations, however,
      * because runUntilDone doubles as a top level from which continuations are invoked
+     *
+     * Different name so that ClassType.getDeclaredMethod doesn't clash with variant that
+     * takes consumer
      */
-    public final Object runUntilValue(boolean allowSkipTrampoline) throws Throwable {
+    private final Object runUntilValueImpl(boolean allowSkipTrampoline) throws Throwable {
         // Functionally equivalent to the following, but more efficient.
         // int saved = startFromContext();
         // try {

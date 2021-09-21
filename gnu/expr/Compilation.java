@@ -1803,7 +1803,9 @@ public class Compilation implements SourceLocator
 
         if (wantedState >= WALKED && getState() < WALKED)
           {
-            InlineCalls.inlineCalls(mexp, this);
+            if (!fullContinuations) {
+              InlineCalls.inlineCalls(mexp, this);
+            }
             if (enableANF || fullContinuations())
                 ANormalize.aNormalize(mexp, this);
             if (debugPrintANF) {
