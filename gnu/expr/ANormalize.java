@@ -611,6 +611,17 @@ public class ANormalize extends ExpExpVisitor<ANormalize.Context> {
                 else
                     bin.setFlag(Declaration.MAYBE_UNINITIALIZED_ACCESS);
             }
+
+            // optimizing letrec-like forms
+            if (bin.getInitValue() == QuoteExp.undefined_exp) {
+                Expression value = bin.getValue();
+                if (value instanceof LambdaExp
+                    || (value != bin.getInitValue() && value instanceof QuoteExp)) {
+                    bin.setInitValue(normalizeTerm(value));
+                    return context.invoke(QuoteExp.voidExp);
+                }
+            }
+
         }
         
         if (exp.isDefining()) {      
