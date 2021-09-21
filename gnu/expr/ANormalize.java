@@ -161,7 +161,7 @@ public class ANormalize extends ExpExpVisitor<ANormalize.Context> {
             LambdaExp lexp = (LambdaExp) val;
             decl.setCanRead(lexp.getCanRead());
         }
-        
+
         return decl;
     }
     
@@ -604,16 +604,6 @@ public class ANormalize extends ExpExpVisitor<ANormalize.Context> {
         if (bin != null) {
             nvals = bin.nvalues;
             bin.setCanWrite();
-
-            // optimizing letrec-like forms
-            if (bin.getInitValue() == QuoteExp.undefined_exp) {
-                Expression value = bin.getValue();
-                if (value instanceof LambdaExp
-                    || (value != bin.getInitValue() && value instanceof QuoteExp)) {
-                    bin.setInitValue(normalizeTerm(value));
-                    return context.invoke(QuoteExp.voidExp);
-                }
-            }
 
             if (bin.getInitValue() == QuoteExp.undefined_exp) {
                 if(! bin.isAlias())

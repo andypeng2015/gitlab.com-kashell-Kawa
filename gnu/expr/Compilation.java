@@ -1803,9 +1803,6 @@ public class Compilation implements SourceLocator
 
         if (wantedState >= WALKED && getState() < WALKED)
           {
-            if (!fullContinuations) {
-              InlineCalls.inlineCalls(mexp, this);
-            }
             if (enableANF || fullContinuations())
                 ANormalize.aNormalize(mexp, this);
             if (debugPrintANF) {
@@ -1827,6 +1824,7 @@ public class Compilation implements SourceLocator
                 dout.println(']');
                 dout.flush();
             }
+            InlineCalls.inlineCalls(mexp, this);
             ChainLambdas.chainLambdas(mexp, this);
             FindTailCalls.findTailCalls(mexp, this);
             FindCapturedVars.findCapturedVars(mexp, this);
