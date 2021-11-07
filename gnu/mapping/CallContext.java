@@ -547,39 +547,23 @@ public class CallContext // implements Runnable
     }
 
     /*
-   public void setArgs() {
-        super.setArgs();
-        next = 0;
-    }
-
-    public void setArgs(Object arg0) {
-        super.setArgs(arg0);
-        next = 0;
-    }
-
-    public void setArgs(Object arg0, Object arg1) {
-        super.setArgs(arg0, arg1);
-        next = 0;
-    }
-
-    public void setArgs(Object arg0, Object arg1, Object arg2) {
-        super.setArgs(arg0, arg1, arg2);
-        next = 0;
-    }
-
-    public void setArgs(Object arg0, Object arg1, Object arg2, Object arg3) {
-        super.setArgs(arg0, arg1, arg2, arg3);
-        next = 0;
-    }
-    public void setArgsAll(Object[] args) {
-        super.setArgsAll(args);
-        next = 0;
-    }
-    */
-
+     * 'depth' tracks how many runUntilDone invocations are active on current
+     * call stack. Since runUntilDone doubles as a "top level" loop
+     * with respect to full continuations implementation, and since invoking
+     * a continuation should abort to "top level" (and rebuild new continuation context from there),
+     * we use depth to figure if a given exception used for continuation logic flow
+     * needs to be handled now (when we hit the "top level"), or should it be rethrown
+     * (since we're not at "top level" yet)
+     */
     private int depth = 0;
 
+    /*
+     * Tail call trampoline loop. The earliest invocation on current call stack
+     * also acts as a "top level" (from which continuation contexts are built)
+     * for full continuations implementation
+     */
     public void runUntilDone()  throws Throwable {
+        // remember depth at which it was invoked
         int currentDepth = depth;
         try {
             depth++;
@@ -592,11 +576,17 @@ public class CallContext // implements Runnable
                 try {
                     Object ignored = handle.invokeExact(proc, this);
                 } catch (ExitException ee) {
+                    //Continuation flow exception -- handle if we're at "top level", and this
+                    //is earliest invocation on current call stack.
+                    //Otherwise rethrow to "climb up" the current call stack
                     if (currentDepth != 0) {
                         throw ee;
                     }
                     setupApply(ee.thunk, null);
                 } catch (ContinuationException sce) {
+                    //Continuation flow exception -- handle if we're at "top level", and this
+                    //is earliest invocation on current call stack.
+                    //Otherwise rethrow to "climb up" the current call stack
                     if (currentDepth != 0) {
                         throw sce;
                     }
@@ -673,26 +663,10 @@ public class CallContext // implements Runnable
         }
     }
 
-
-    public final Object runUntilValue() throws Throwable {
-        return runUntilValueImpl(true);
-    }
-
-    public final Object runUntilValueForceTrampoline() throws Throwable {
-        return runUntilValueImpl(false);
-    }
-
     /** Run until no more continuations, returning final result.
      * Assume that the current applyHandle is from proc.
-     *
-     * If allowSkipTrampoline is true, procedures with default applyToConsumer implementation
-     * can return directy. Skipping cannot be done when using reified continuations, however,
-     * because runUntilDone doubles as a top level from which continuations are invoked
-     *
-     * Different name so that ClassType.getDeclaredMethod doesn't clash with variant that
-     * takes consumer
      */
-    private final Object runUntilValueImpl(boolean allowSkipTrampoline) throws Throwable {
+    public final Object runUntilValue() throws Throwable {
         // Functionally equivalent to the following, but more efficient.
         // int saved = startFromContext();
         // try {
@@ -701,7 +675,7 @@ public class CallContext // implements Runnable
         //     cleanupFromContext(saved);
         // throw ex;
         // }
-        if (allowSkipTrampoline && proc != null && applyMethod == Procedure.applyToConsumerDefault) {
+        if (proc != null && applyMethod == Procedure.applyToConsumerDefault) {
             applyMethod = null;
             return proc.applyToObjectMethod.invokeExact(proc, this);
         }

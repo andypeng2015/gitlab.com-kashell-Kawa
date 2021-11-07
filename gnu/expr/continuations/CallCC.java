@@ -1,4 +1,6 @@
 package gnu.expr.continuations;
+
+import java.lang.invoke.*;
 import gnu.bytecode.*;
 import gnu.expr.*;
 import gnu.expr.continuations.Helpers.*;
@@ -12,7 +14,7 @@ import gnu.mapping.Procedure1;
  *
  * @author Andrea Bernardini <andrebask@gmail.com>
  */
-public class CallCC extends Procedure1 {
+public class CallCC extends Procedure1 implements Inlineable {
 
     public static final CallCC callcc = new CallCC();
 
@@ -20,15 +22,28 @@ public class CallCC extends Procedure1 {
         return call_cc((Procedure) arg1);
     }
 
-    //what does this do? Doesn't look like anything calls it
     public void compile(ApplyExp exp, Compilation comp, Target target) {
         CodeAttr code = comp.getCode();
         Method callccMethod = ClassType.make("gnu.expr.continuations.CallCC")
             .getDeclaredStaticMethod("call_cc", 1);
 
-        exp.getArg(1).compile(comp, ClassType.make("gnu.mapping.Procedure"));
+        exp.getArg(0).compile(comp, Compilation.typeProcedure);
         code.emitInvokeStatic(callccMethod);
     }
+
+    public static Object applyToConsumerUnwindStack(Procedure proc, CallContext ctx)
+        throws ContinuationException {
+        try {
+            // begin unwind the stack
+            throw new ContinuationException();
+        } catch (ContinuationException sce) {
+            sce.extend(new ContinuationFrame((Procedure) ctx.getArgAsObject(0)));
+            throw sce;
+        }
+    }
+
+    public static final MethodHandle applyToConsumerUnwindStack
+        = Procedure.lookupApplyHandle(CallCC.class, "applyToConsumerUnwindStack");
 
     /**
      * Throws a ContinuationException starting to unwind the stack.
@@ -37,19 +52,10 @@ public class CallCC extends Procedure1 {
      * the frames list of the ContinuationException.
      */
     public static Object call_cc(final Procedure receiver) throws Throwable {
-        Procedure p = new Procedure0() {
-                public Object apply0() throws Throwable {
-                    try {
-                        // begin unwind the stack
-                        throw new ContinuationException();
-                    } catch (ContinuationException sce) {
-                        sce.extend(new ContinuationFrame(receiver));
-                        throw sce;
-                    }
-                }
-            };
         CallContext ctx = CallContext.getInstance();
-        ctx.setupApply(p);
-        return ctx.runUntilValueForceTrampoline();
+        ctx.setNextProcedure(null, applyToConsumerUnwindStack);
+        ctx.setArgs(receiver);
+        ctx.rewind(CallContext.MATCH_THROW_ON_EXCEPTION);
+        return ctx.runUntilValue();
     }
 }

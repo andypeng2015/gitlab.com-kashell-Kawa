@@ -29,7 +29,7 @@ public class define extends Syntax
 
   public static final PrimProcedure
       addGeneric = new PrimProcedure("gnu.expr.GenericProc", "add", 1);
-    
+
   Lambda lambda;
 
   String getName (int options)
@@ -160,7 +160,7 @@ public class define extends Syntax
         Expression texp = decl.getTypeExp();
         if (texp instanceof LangExp)
           {
-            Pair typeSpecPair = (Pair) ((LangExp) texp).getLangValue(); 
+            Pair typeSpecPair = (Pair) ((LangExp) texp).getLangValue();
             decl.setType(tr.exp2Type(typeSpecPair));
           }
       }

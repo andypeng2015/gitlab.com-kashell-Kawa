@@ -36,7 +36,7 @@ public class Macro extends Syntax implements Printable, Externalizable
 
     public final void setFlags(int flags) { this.flags = flags; }
     public final boolean isHygienic() { return (flags & HYGIENIC) != 0; }
-    public final void setHygienic (boolean hygienic) {
+    public final void setHygienic(boolean hygienic) {
         if (hygienic)
             flags |= HYGIENIC;
         else
@@ -183,7 +183,7 @@ public class Macro extends Syntax implements Printable, Externalizable
                     }
                 }
                 /* DEBUGGING:
-                   if (exp instanceof LambdaExp) {
+                if (exp instanceof LambdaExp) {
                    System.err.println("expand "+this+" expander:"+exp);
                    System.err.flush();
                    gnu.kawa.io.OutPort dout = gnu.kawa.io.OutPort.errDefault();
@@ -191,7 +191,7 @@ public class Macro extends Syntax implements Printable, Externalizable
                    ((Expression) exp).print(dout);
                    dout.println(']');
                    dout.flush();
-                   }
+                }
                 */
                 pr = (Procedure)
                     ((Expression) exp).eval(tr.getGlobalEnvironment());

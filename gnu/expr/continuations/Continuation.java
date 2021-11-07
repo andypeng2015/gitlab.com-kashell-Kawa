@@ -1,5 +1,6 @@
 package gnu.expr.continuations;
 
+import java.lang.invoke.*;
 import gnu.bytecode.Type;
 import gnu.bytecode.ClassType;
 import gnu.mapping.Procedure0or1;
@@ -52,32 +53,32 @@ public class Continuation extends Procedure0or1 {
         return apply1(Values.empty);
     }
 
-    public Object apply1(final Object val) throws Throwable {
-
+    public static Object applyToConsumerReplaceStack(Procedure proc, CallContext ctx) throws ExitException {
         // When invoked, a continuation does not returns
         // (Actually it is not a function). The call has
         // the effect of exiting from the current execution
         // context and re-establishing the continuation stored
         // in the Continuation Object (It replaces the stack).
-
+        Continuation cont = (Continuation) proc;
+        Object val = ctx.getArgAsObject(0);
         Procedure t = new Procedure1() {
-
             public Object apply1(Object ignore) throws Throwable {
                 // reload the continuation.
-                return reloadFrames(frames.size()-2, val);
+                return cont.reloadFrames(cont.frames.size()-2, val);
             }
         };
 
-        ExitException ee = new ExitException(t);
+        throw new ExitException(t);
+    }
 
-        Procedure p = new Procedure0() {
-                public Object apply0() throws Throwable {
-                    throw ee;
-                }
-            };
+    public static final MethodHandle applyToConsumerReplaceStack
+        = Procedure.lookupApplyHandle(Continuation.class, "applyToConsumerReplaceStack");
+
+    public Object apply1(final Object val) throws Throwable {
         CallContext ctx = CallContext.getInstance();
-        ctx.setupApply(p);
-        return ctx.runUntilValueForceTrampoline();
+        ctx.setNextProcedure(this, applyToConsumerReplaceStack);
+        ctx.setArgs(val);
+        return ctx.runUntilValue();
     }
 
     /**
