@@ -1,6 +1,7 @@
-package gnu.expr.continuations;
+package gnu.kawa.functions;
 
 import gnu.mapping.Procedure;
+import gnu.kawa.functions.ReifiedContinuation;
 import java.util.ArrayList;
 
 /**
@@ -8,7 +9,7 @@ import java.util.ArrayList;
  *
  * @author Andrea Bernardini <andrebask@gmail.com>
  */
-public class Helpers {
+public class ContinuationHelpers {
 
     /**
      * A computation step with its continuation
@@ -78,8 +79,8 @@ public class Helpers {
         /**
          * Assemble and return the continuation.
          */
-        public Continuation toContinuation() throws Exception {
-            return new Continuation(newCapturedFrames, reloadedFrames);
+        public ReifiedContinuation toContinuation() throws Exception {
+            return new ReifiedContinuation(newCapturedFrames, reloadedFrames);
         }
     }
 

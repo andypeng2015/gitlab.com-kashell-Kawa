@@ -1,28 +1,27 @@
-package gnu.expr.continuations;
+package gnu.kawa.functions;
 
 import java.lang.invoke.*;
 import gnu.bytecode.Type;
 import gnu.bytecode.ClassType;
 import gnu.mapping.Procedure0or1;
 import gnu.mapping.Values;
-import gnu.expr.continuations.Helpers.ContinuationFrame;
-import gnu.expr.continuations.Helpers.ContinuationException;
-import gnu.expr.continuations.Helpers.ExitException;
 import gnu.mapping.Procedure;
 import gnu.mapping.Procedure0;
 import gnu.mapping.Procedure1;
 import gnu.mapping.CallContext;
 import java.util.ArrayList;
 
+import static gnu.kawa.functions.ContinuationHelpers.*;
+
 /**
  * A Procedure that implements an invokable reified Continuation.
  *
  * @author Andrea Bernardini <andrebask@gmail.com>
  */
-public class Continuation extends Procedure0or1 {
+public class ReifiedContinuation extends Procedure0or1 {
 
     // The type of a continuation
-    public static Type typeContinuation = ClassType.make(Continuation.class);
+    public static Type typeContinuation = ClassType.make(ReifiedContinuation.class);
 
     // Holds the list of frames that form the continuation
     ArrayList<ContinuationFrame> frames;
@@ -31,7 +30,7 @@ public class Continuation extends Procedure0or1 {
      * Assembles the new frames and the already assembled frames
      * into a Continuation Object.
      */
-    public Continuation(ArrayList<ContinuationFrame> newFrames,
+    public ReifiedContinuation(ArrayList<ContinuationFrame> newFrames,
                         ArrayList<ContinuationFrame> oldFrames) {
 
         frames = (oldFrames != null) ? new ArrayList<ContinuationFrame>(oldFrames)
@@ -59,7 +58,7 @@ public class Continuation extends Procedure0or1 {
         // the effect of exiting from the current execution
         // context and re-establishing the continuation stored
         // in the Continuation Object (It replaces the stack).
-        Continuation cont = (Continuation) proc;
+        ReifiedContinuation cont = (ReifiedContinuation) proc;
         Object val = ctx.getArgAsObject(0);
         Procedure t = new Procedure1() {
             public Object apply1(Object ignore) throws Throwable {
@@ -72,7 +71,7 @@ public class Continuation extends Procedure0or1 {
     }
 
     public static final MethodHandle applyToConsumerReplaceStack
-        = Procedure.lookupApplyHandle(Continuation.class, "applyToConsumerReplaceStack");
+        = Procedure.lookupApplyHandle(ReifiedContinuation.class, "applyToConsumerReplaceStack");
 
     public Object apply1(final Object val) throws Throwable {
         CallContext ctx = CallContext.getInstance();

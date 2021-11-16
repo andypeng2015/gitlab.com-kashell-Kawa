@@ -599,10 +599,9 @@ public class CompileMisc
   }
 
   public static final ClassType typeContinuation =
-    ClassType.make("kawa.lang.Continuation");
+      ClassType.make("kawa.lang.Continuation");
 
-  public static void compileCallCC (ApplyExp exp, Compilation comp, Target target, Procedure proc)
-  {
+  public static void compileCallCCPartial(ApplyExp exp, Compilation comp, Target target, Procedure proc) {
     LambdaExp lambda = canInlineCallCC(exp);
     if (lambda == null)
       {
@@ -684,6 +683,15 @@ public class CompileMisc
       }
     return null;
   }
+
+    public static void compileCallCCFull(ApplyExp exp, Compilation comp, Target target) {
+        CodeAttr code = comp.getCode();
+        Method callccMethod = ClassType.make("gnu.kawa.functions.CallCC")
+            .getDeclaredStaticMethod("call_cc_full", 1);
+
+        exp.getArg(0).compile(comp, Compilation.typeProcedure);
+        code.emitInvokeStatic(callccMethod);
+    }
 
     public static Expression validateApplyWithExceptionHandler
         (ApplyExp exp, InlineCalls visitor, Type required, Procedure proc) {

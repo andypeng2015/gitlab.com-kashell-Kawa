@@ -7,9 +7,9 @@ import gnu.lists.*;
 import gnu.expr.Keyword; // FIXME - bad cross-package dependency
 import gnu.expr.Special;
 import gnu.kawa.util.HeapSort;
-import gnu.expr.continuations.Helpers.ContinuationException;
-import gnu.expr.continuations.Helpers.ExitException;
-import gnu.expr.continuations.Continuation;
+import gnu.kawa.functions.ContinuationHelpers.ContinuationException;
+import gnu.kawa.functions.ContinuationHelpers.ExitException;
+import gnu.kawa.functions.ReifiedContinuation;
 /* #ifdef use:java.lang.invoke */
 import java.lang.invoke.*;
 /* #else */
@@ -591,7 +591,7 @@ public class CallContext // implements Runnable
                         throw sce;
                     }
                     // assemble the list of frames in a Continution Object.
-                    final Continuation k = sce.toContinuation();
+                    final ReifiedContinuation k = sce.toContinuation();
 
                     // send to the top level handler a computation that will
                     // resume the captured continuation.

@@ -2,10 +2,9 @@ package gnu.expr;
 
 import gnu.bytecode.ClassType;
 import gnu.bytecode.Type;
-import gnu.expr.continuations.Continuation;
-import gnu.expr.continuations.Helpers.ContinuationException;
-import gnu.expr.continuations.Helpers.ContinuationFrame;
-import static gnu.expr.continuations.CallCC.callcc;
+import gnu.kawa.functions.ReifiedContinuation;
+import gnu.kawa.functions.ContinuationHelpers.ContinuationException;
+import gnu.kawa.functions.ContinuationHelpers.ContinuationFrame;
 import gnu.kawa.functions.GetNamedPart;
 import static gnu.kawa.reflect.Throw.primitiveThrow;
 import java.util.HashMap;
@@ -272,7 +271,7 @@ public class FragmentAndInstrument extends ExpExpVisitor<Void> {
             ApplyExp cframe = new ApplyExp(applyRef,
                                            contFrameClass,
                                            frame);
-            ApplyExp extend = new ApplyExp(new PrimProcedure("gnu.expr.continuations.Helpers", "extend", 2),
+            ApplyExp extend = new ApplyExp(new PrimProcedure("gnu.kawa.functions.ContinuationHelpers", "extend", 2),
                                            handlerDeclRef,
                                            cframe);
 
@@ -305,26 +304,6 @@ public class FragmentAndInstrument extends ExpExpVisitor<Void> {
         return decl;
     }
 
-    protected boolean isCallCC(Expression exp) {
-        if (exp instanceof ApplyExp) {
-            ApplyExp aexp = (ApplyExp) exp;
-            if (aexp.getFunctionValue() == gnu.kawa.functions.CallCC.callcc)
-                return true;
-            if (aexp.args.length > 0
-                && aexp.args[0] instanceof ReferenceExp) {
-                ReferenceExp ref = (ReferenceExp) aexp.args[0];
-                Declaration decl = followChain(ref.getBinding());
-                if (decl != null
-                    && (decl.getValue() instanceof QuoteExp
-                        && ((QuoteExp)decl.getValue()).getValue()
-                              == gnu.kawa.functions.CallCC.callcc)) {
-                    return true;
-                }
-            }
-        }
-        return false;
-    }
-
     /**
      * If the expression is an apply of the map function, replace it with
      * an instrumented version in which continuations can be captured.
@@ -351,21 +330,6 @@ public class FragmentAndInstrument extends ExpExpVisitor<Void> {
 
     protected Expression visitApplyExp(ApplyExp exp, Void ignored) {
 
-        if (isCallCC(exp)) {
-
-            exp.setFunction(callcc);
-
-            setContinuationType(exp.args[1]);
-
-            Expression arg = visit(exp.args[1], ignored);
-
-            exp.args = new Expression[1];
-
-            exp.args[0] = arg;
-
-            return exp;
-        }
-
         if (ANormalize.isGenericProcAdd(exp)) {
             exp.args[1] = visit(exp.args[1], ignored);
             return exp;
@@ -374,28 +338,6 @@ public class FragmentAndInstrument extends ExpExpVisitor<Void> {
         replaceWhenMap(exp);
 
         return super.visitApplyExp(exp, ignored);
-    }
-
-    /**
-     * If exp is a LambdaExp or a ReferenceExp pointing to a LambdaExp,
-     * sets the lambda argument type to the Continuation Type.
-     */
-    protected Expression setContinuationType(Expression exp) {
-        LambdaExp lexp = null;
-        if (exp instanceof ReferenceExp) {
-            Declaration d = Declaration.followAliases(((ReferenceExp) exp).getBinding());
-            Expression val = (d != null) ? d.getInitValue() : null;
-            if (val instanceof LambdaExp)
-                lexp = (LambdaExp) val;
-        } else if (exp instanceof LambdaExp)
-            lexp = (LambdaExp) exp;
-
-        if (lexp == null)
-            return exp;
-
-        lexp.getArg(0).setType(Continuation.typeContinuation);
-        lexp.firstDecl().setType(Continuation.typeContinuation);
-        return exp;
     }
 
     protected Expression visitReferenceExp(ReferenceExp exp, Void ignored) {
