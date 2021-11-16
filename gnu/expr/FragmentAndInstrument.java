@@ -5,11 +5,15 @@ import gnu.bytecode.Type;
 import gnu.kawa.functions.ReifiedContinuation;
 import gnu.kawa.functions.ContinuationHelpers.ContinuationException;
 import gnu.kawa.functions.ContinuationHelpers.ContinuationFrame;
+import gnu.kawa.functions.ContinuationHelpers.TopLevelWrapper;
 import gnu.kawa.functions.GetNamedPart;
 import static gnu.kawa.reflect.Throw.primitiveThrow;
 import java.util.HashMap;
 import kawa.standard.Scheme;
 import kawa.standard.SchemeCompilation;
+import gnu.mapping.Procedure;
+import gnu.mapping.MethodProc;
+import gnu.mapping.CallContext;
 
 /**
  * A visitor that fragments the code in a sequence of function calls
@@ -133,6 +137,49 @@ public class FragmentAndInstrument extends ExpExpVisitor<Void> {
         visitor.setContext(comp);
 
         visitor.visit(exp, null);
+    }
+
+    protected Expression visitModuleExp(ModuleExp exp, Void ignored) {
+
+        // install the top level handlers to catch ContinuationException
+        // and resume the current continuation.
+        if (exp.body instanceof ApplyExp
+            && ((ApplyExp)exp.body).isAppendValues()) {
+            ApplyExp body = ((ApplyExp)exp.body);
+            for (int i = 0; i < body.args.length; i++) {
+                body.args[i] = installTopLevelHandler(visit(body.args[i], ignored));
+            }
+            return exp;
+        }
+
+        exp.body = installTopLevelHandler(visit(exp.body, ignored));
+
+        return exp;
+    }
+
+    private Expression installTopLevelHandler(Expression exp) {
+        if (exp instanceof SetExp) {
+            SetExp sexp = ((SetExp) exp);
+            Expression nv = sexp.new_value;
+            if (! (nv instanceof LambdaExp)
+                && ! (nv instanceof QuoteExp)
+                && ! (nv instanceof ReferenceExp)
+                && ! (ANormalize.isDefineProc(nv)))
+                  sexp.new_value = wrapInToplevelHandler(sexp.new_value);
+            return exp;
+        }
+
+        return wrapInToplevelHandler(exp);
+    }
+
+    /**
+     * Generates the call of the passed expression inside the top
+     * level exception handler.
+     */
+    public Expression wrapInToplevelHandler(Expression exp) {
+        LambdaExp lambda = new LambdaExp();
+        lambda.body = exp;
+        return new ApplyExp(TopLevelWrapper.topLevelWrapper, lambda);
     }
 
     /**

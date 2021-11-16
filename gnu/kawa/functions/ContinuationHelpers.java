@@ -1,8 +1,11 @@
 package gnu.kawa.functions;
 
 import gnu.mapping.Procedure;
+import gnu.mapping.MethodProc;
+import gnu.mapping.CallContext;
 import gnu.kawa.functions.ReifiedContinuation;
 import java.util.ArrayList;
+import java.lang.invoke.MethodHandle;
 
 /**
  * Support code for the call/cc implementation.
@@ -86,6 +89,36 @@ public class ContinuationHelpers {
 
     public static void extend(ContinuationException c, ContinuationFrame extension){
         c.extend(extension);
+    }
+
+
+    /*
+    Method which takes a thunk as an argument and calls it through call context.
+    The purpose is to force top level expressions to be ran inside the
+    runUntilDone loop so that ReifiedContinuations get properly handled
+    */
+    public static class TopLevelWrapper extends MethodProc {
+
+        public static Object applyToConsumerTopLevelWrapper(Procedure proc, CallContext ctx)
+            throws Throwable {
+            Procedure arg = (Procedure) ctx.getNextArg();
+            ctx.setupApply(arg);
+            return ctx;
+        }
+
+        public static final MethodHandle applyToConsumerTopLevelWrapper
+            = Procedure.lookupApplyHandle(TopLevelWrapper.class, "applyToConsumerTopLevelWrapper");
+
+        public static final TopLevelWrapper topLevelWrapper = new TopLevelWrapper();
+
+        private TopLevelWrapper() {
+            super(true, applyToConsumerTopLevelWrapper);
+        }
+
+        public gnu.bytecode.Type getReturnType(gnu.expr.Expression[] args) {
+            return ((gnu.expr.LambdaExp) args[0]).getReturnType();
+        }
+
     }
 
 }
