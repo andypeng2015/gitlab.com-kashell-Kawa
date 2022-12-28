@@ -1180,8 +1180,8 @@ low-level data-structures, along with lots of profiling and testing.)
 
 @subsection Asynchronous evaluation
 
-C# recently added @code{async} and @code{await} keywords
-for @uref{http://msdn.microsoft.com/en-us/vstudio/gg316360,asynchronous programming}.  Kawa's recently improved support for lazy programming
+C# has @code{async} and @code{await} keywords
+for @uref{https://docs.microsoft.com/en-us/dotnet/csharp/programming-guide/concepts/async/,asynchronous programming}.  Kawa's recently improved support for lazy programming
 seems like a good framework for equivalent functionality:
 Instead of an @code{async} method that returns a @code{Task<T>},
 the Kawa programmer would write a function that returns a @code{lazy[T]}.
@@ -9237,6 +9237,10 @@ This is how parameter types are specified.
 The @var{pattern} may be enclosed in parentheses for clarify
 (just like for optional parameters), but in that case the
 type specifier is required to avoid ambiguity.
+
+It is an error if the parameter annotation is provided on a
+parameter in a procedure that is neither a class member nor a top
+level procedure in a module.
 
 @subsubheading Optional parameters
 
@@ -21353,7 +21357,7 @@ and the ending @var{QName} must match exactly:
 
 As a convenience, you can leave out the ending tag(s):
 @example
-This is a paragraph in <emphasis>DocBook</> syntax.</>
+#<p>This is a paragraph in <emphasis>DocBook</> syntax.</>
 @end example
 
 You can use an expression to compute the element tag at runtime -

@@ -1,3 +1,13 @@
+2022-10-21  Per Bothner  <per@bothner.com>
+
+	* Makefile.am: Fix --with-android used with --with-java-source.
+	Regardless, force +Android as a PreProcess argument.
+
+2021-09-22  Per Bothner  <per@bothner.com>
+
+	* gnu/**/*.java, kawa/**/*.java: Fix Java17 depreciation warnings.
+	Mostly like 'new Double(x)' -> 'Double.valueOf(x)'.
+
 2021-08-02 (originally written 2015-07-07)  Andrea Bernardini  <andrebask@gmail.com>
 
 	* build.xml (java-classes): Add gnu/expr/continuations.
@@ -4182,7 +4192,7 @@
 	(isFocusTraversable):  Remove - now equivalent to super method.
 	* kawa/GuiConsole.java (<init>):   Change new MessageArea to match.
 
-2002-10-14  Francisco Vides Fernández <pvides@dedalo.ws>
+2002-10-14  Francisco Vides Fernï¿½ndez <pvides@dedalo.ws>
 
 	* kawa/GuiConsole.java (<init>):  Pass true for focus argument
 	in Message constructor.
