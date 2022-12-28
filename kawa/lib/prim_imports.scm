@@ -323,7 +323,12 @@
 		  (invoke-static <kawa.standard.try_catch> 'rewrite
 				 (syntax try-rest)
 				 (syntax
-				  #((((var :: type)) . catch-body) ...)))))))))
+                  ;; continuation exceptions used to implement call/cc
+                  ;; and thus should be excluded from try/catch handling
+                  ;; so it can pass it through without getting caught
+				  #((((err :: gnu.kawa.functions.ContinuationHelpers:ContinuationException)) (primitive-throw err))
+                    (((err :: gnu.kawa.functions.ContinuationHelpers:ExitException)) (primitive-throw err))
+                    (((var :: type)) . catch-body) ...)))))))))
 
 (%define-syntax letrec
   (lambda (form)

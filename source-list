@@ -77,6 +77,9 @@ GNU_EXPR_JSOURCES = \
   gnu/expr/TypeValue.java \
   gnu/expr/VarValueTracker.java
 
+GNU_CONTINUATIONS_JSOURCES = \
+  expr/FragmentAndInstrument.java
+
 JAVAX_SCRIPT_EXTRA = \
   gnu/expr/AbstractScriptEngineFactory.java \
   gnu/expr/KawaScriptBindings.java \
@@ -364,6 +367,7 @@ GNU_KAWA_FUNCTIONS_JSOURCES = \
   gnu/kawa/functions/CompileMisc.java \
   gnu/kawa/functions/CompileProcess.java \
   gnu/kawa/functions/CompileValues.java \
+  gnu/kawa/functions/ContinuationHelpers.java \
   gnu/kawa/functions/ConstantFunction0.java \
   gnu/kawa/functions/Convert.java \
   gnu/kawa/functions/CurryExp.java \
@@ -391,6 +395,7 @@ GNU_KAWA_FUNCTIONS_JSOURCES = \
   gnu/kawa/functions/NumberCompare.java \
   gnu/kawa/functions/NumberPredicate.java \
   gnu/kawa/functions/RangeUtils.java \
+  gnu/kawa/functions/ReifiedContinuation.java \
   gnu/kawa/functions/RunProcess.java \
   gnu/kawa/functions/SetNamedPart.java \
   gnu/kawa/functions/Setter.java \
@@ -822,6 +827,7 @@ sources_gnu_core = \
   $(GNU_LISTS_JSOURCES) \
   $(GNU_TEXT_JSOURCES) \
   $(GNU_MAPPING_JSOURCES) \
+  $(GNU_EXPR_JSOURCES) \
   $(GNU_MATH_JSOURCES) \
   $(GNU_EXPR_JSOURCES) \
   $(GNU_KAWA_FORMAT_JSOURCES) \

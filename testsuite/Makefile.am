@@ -71,6 +71,9 @@ check-scm: testing.zip
 check-case: testing.zip
 	$(KAWATEST) -f "$(srcdir)/case-test.scm" -e '(test-report)'
 
+check-cont:
+	$(KAWA) $(OPTIONS) --full-continuations $(srcdir)/cont-test.scm
+
 check-r7rs:
 	$(KAWA) $(OPTIONS) --no-warn-void-used --r7rs -f $(srcdir)/r7rs-tests.scm
 
@@ -450,7 +453,7 @@ MyDate.class MyTimestamp.class: $(srcdir)/MyDate.java $(srcdir)/MyTimestamp.java
 	CLASSPATH="..$(CLASSPATH_SEPARATOR).$(CLASSPATH_SEPARATOR)$$CLASSPATH" $(JAVAC) -g -d . $?
 
 check-pitfalls:
-	$(CPKAWA) -f $(srcdir)/r5rs_pitfall.scm
+	$(CPKAWA) $(OPTIONS) -f $(srcdir)/r5rs_pitfall.scm
 
 MyAnnotType.class: $(srcdir)/MyAnnotType.java
 	CLASSPATH="..$(CLASSPATH_SEPARATOR).$(CLASSPATH_SEPARATOR)$$CLASSPATH" $(JAVAC) -g -d . $?
@@ -717,6 +720,7 @@ SCRIPTS_TO_RUN = case-warnings.scm uninit1.scm \
   lib-colon1.scm lib-colon2.scm lib-export.scm lib-receive.scm lib-bracket.scm \
   lib-tailcalls.scm nesting-1.scm array1.scm alexp1.scm circlist.scm \
   macros1.scm macros2.scm macros3.scm methods1.scm exception1.scm exception2.scm  \
+  continuations1.scm \
   sva34005.scm sva35362.scm sva36039.scm sva36413.scm sva36556.scm \
   sva36853.scm sva36863.scm sva36917.scm sva37684.scm sva38026.scm \
   sva39060.scm sva39150.scm sva39945.scm sva39940.scm sva39947.scm \

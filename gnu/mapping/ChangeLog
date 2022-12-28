@@ -1,3 +1,8 @@
+2021-08-02 Arvydas Silanskas
+
+	* Integrate TopLevelHandler full continuations logic
+	into runUntilDone TCO trampoline.
+
 2021-06-10  Per Bothner  <per@bothner.com>
 
 	* ArgListImpl.java (addArgList): Fix handling of Map.

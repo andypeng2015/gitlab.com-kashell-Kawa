@@ -7,6 +7,9 @@ import gnu.lists.*;
 import gnu.expr.Keyword; // FIXME - bad cross-package dependency
 import gnu.expr.Special;
 import gnu.kawa.util.HeapSort;
+import gnu.kawa.functions.ContinuationHelpers.ContinuationException;
+import gnu.kawa.functions.ContinuationHelpers.ExitException;
+import gnu.kawa.functions.ReifiedContinuation;
 /* #ifdef use:java.lang.invoke */
 import java.lang.invoke.*;
 /* #else */
@@ -134,7 +137,7 @@ public class CallContext // implements Runnable
     public int getMode() { return matchState; }
    
     //boolean throwOnMatchError;
-    //boolean matchOnly;
+
     // Maybe:
     // int argState;
     // argState >= 0: number of args until first key arg (i.e. count-next)
@@ -544,48 +547,68 @@ public class CallContext // implements Runnable
     }
 
     /*
-   public void setArgs() {
-        super.setArgs();
-        next = 0;
-    }
+     * 'depth' tracks how many runUntilDone invocations are active on current
+     * call stack. Since runUntilDone doubles as a "top level" loop
+     * with respect to full continuations implementation, and since invoking
+     * a continuation should abort to "top level" (and rebuild new continuation context from there),
+     * we use depth to figure if a given exception used for continuation logic flow
+     * needs to be handled now (when we hit the "top level"), or should it be rethrown
+     * (since we're not at "top level" yet)
+     */
+    private int depth = 0;
 
-    public void setArgs(Object arg0) {
-        super.setArgs(arg0);
-        next = 0;
-    }
+    /*
+     * Tail call trampoline loop. The earliest invocation on current call stack
+     * also acts as a "top level" (from which continuation contexts are built)
+     * for full continuations implementation
+     */
+    public void runUntilDone()  throws Throwable {
+        // remember depth at which it was invoked
+        int currentDepth = depth;
+        try {
+            depth++;
+            for (;;) {
+                MethodHandle handle = applyMethod;
+                if (handle == null)
+                    break;
+                this.applyMethod = null;
+                rewind(MATCH_THROW_ON_EXCEPTION);
+                try {
+                    Object ignored = handle.invokeExact(proc, this);
+                } catch (ExitException ee) {
+                    //Continuation flow exception -- handle if we're at "top level", and this
+                    //is earliest invocation on current call stack.
+                    //Otherwise rethrow to "climb up" the current call stack
+                    if (currentDepth != 0) {
+                        throw ee;
+                    }
+                    setupApply(ee.thunk, null);
+                } catch (ContinuationException sce) {
+                    //Continuation flow exception -- handle if we're at "top level", and this
+                    //is earliest invocation on current call stack.
+                    //Otherwise rethrow to "climb up" the current call stack
+                    if (currentDepth != 0) {
+                        throw sce;
+                    }
+                    // assemble the list of frames in a Continution Object.
+                    final ReifiedContinuation k = sce.toContinuation();
 
-    public void setArgs(Object arg0, Object arg1) {
-        super.setArgs(arg0, arg1);
-        next = 0;
-    }
+                    // send to the top level handler a computation that will
+                    // resume the captured continuation.
+                    Procedure f = new Procedure0() {
 
-    public void setArgs(Object arg0, Object arg1, Object arg2) {
-        super.setArgs(arg0, arg1, arg2);
-        next = 0;
-    }
+                            public Object apply0() throws Throwable {
+                                return k.resume(k);
+                            }
+                        };
 
-    public void setArgs(Object arg0, Object arg1, Object arg2, Object arg3) {
-        super.setArgs(arg0, arg1, arg2, arg3);
-        next = 0;
+                    setupApply(f);
+                }
+            }
+        } finally {
+            depth--;
+        }
     }
-    public void setArgsAll(Object[] args) {
-        super.setArgsAll(args);
-        next = 0;
-    }
-    */
-
-   public void runUntilDone()  throws Throwable
-    {
-    for (;;)
-      {
-        MethodHandle handle = applyMethod;
-	if (handle == null)
-	      break;
-	this.applyMethod = null;
-        rewind(MATCH_THROW_ON_EXCEPTION);
-        Object ignored = handle.invokeExact(proc, this);
-      }
-  }
 
   /** Setup routine before calling a method that takes a CallContext.
    * The compiler emits a call to this before a call to a method that takes
@@ -641,7 +664,8 @@ public class CallContext // implements Runnable
     }
 
     /** Run until no more continuations, returning final result.
-     * Assume that the current applyHandle is from proc. */
+     * Assume that the current applyHandle is from proc.
+     */
     public final Object runUntilValue() throws Throwable {
         // Functionally equivalent to the following, but more efficient.
         // int saved = startFromContext();

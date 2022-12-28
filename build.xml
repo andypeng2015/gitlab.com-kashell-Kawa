@@ -744,6 +744,7 @@
         <file name="kawa/null-5.scm"/>
         <file name="kawa/reflect.scm"/>
         <file name="srfi/197.scm"/>
+        <file name="normalized_map.scm"/>
       </filelist>
     </kawac>
   </target>

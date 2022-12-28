@@ -3,6 +3,7 @@ import kawa.lang.*;
 import gnu.bytecode.*;
 import gnu.mapping.*;
 import gnu.expr.*;
+import static gnu.kawa.functions.ContinuationHelpers.*;
 /* #ifdef use:java.lang.invoke */
 import java.lang.invoke.MethodHandle;
 /* #else */
@@ -11,7 +12,10 @@ import java.lang.invoke.MethodHandle;
 
 /**
  * Implement the Scheme standard function "call-with-current-continuation".
- * This is a restricted version, that only works for escape-like applications.
+ * Provides 2 implementations -- fast but non reentrant, and slow but full -- chosen
+ * at runtime / compiletime depending on Compilation.fullContinuations flag
+ *
+ * @author Andrea Bernardini <andrebask@gmail.com>
  * @author Per Bothner
  */
 
@@ -19,6 +23,9 @@ public class CallCC extends MethodProc implements Inlineable
 {
     public static final MethodHandle applyToConsumerCC
         = lookupApplyHandle(CallCC.class , "applyToConsumerCC");
+
+    public static final MethodHandle applyToConsumerCCFull
+        = Procedure.lookupApplyHandle(CallCC.class, "applyToConsumerCCFull");
 
     public static final CallCC callcc = new CallCC();
 
@@ -31,6 +38,15 @@ public class CallCC extends MethodProc implements Inlineable
     public int numArgs() { return 0x1001; }
 
     public static Object applyToConsumerCC(Procedure proc, CallContext ctx)
+        throws Throwable {
+        if (Compilation.fullContinuations) {
+            return applyToConsumerCCFull(proc, ctx);
+        } else {
+            return applyToConsumerCCPartial(proc, ctx);
+        }
+    }
+
+    public static Object applyToConsumerCCPartial(Procedure proc, CallContext ctx)
         throws Throwable {
         Object arg = ctx.getNextArg();
         if (! (arg instanceof Procedure)) {
@@ -52,39 +68,42 @@ public class CallCC extends MethodProc implements Inlineable
         return null;
     }
 
-  /*
-  public void apply (CallContext stack)
-  {
-    kawa.lang.Continuation cont = new Continuation ();
-    cont.frame = stack.proc;
-    cont.pc = stack.pc;
-    stack.value = cont;
-  }
-  */
+    public static Object applyToConsumerCCFull(Procedure proc, CallContext ctx)
+        throws ContinuationException {
+        try {
+            // begin unwind the stack
+            throw new ContinuationException();
+        } catch (ContinuationException sce) {
+            sce.extend(new ContinuationFrame((Procedure) ctx.getArgAsObject(0)));
+            throw sce;
+        }
+    }
 
-  public void compile (ApplyExp exp, Compilation comp, Target target)
-  {
-    CompileMisc.compileCallCC(exp, comp, target, this);
-  }
+    /**
+     * Direct call of call/cc when running in full continuation mode
+     *
+     * Throws a ContinuationException starting to unwind the stack.
+     * A call to the first computation step of the lambda function passed
+     * to the call/cc is enclosed in a ContinuationFrame, that is stored into
+     * the frames list of the ContinuationException.
+     */
+    public static Object call_cc_full(final Procedure receiver) throws Throwable {
+        CallContext ctx = CallContext.getInstance();
+        ctx.setNextProcedure(null, applyToConsumerCCFull);
+        ctx.setArgs(receiver);
+        ctx.rewind(CallContext.MATCH_THROW_ON_EXCEPTION);
+        return ctx.runUntilValue();
+    }
 
-  public Type getReturnType (Expression[] args)
-  {
-    return Type.pointer_type;
-  }
+    public void compile(ApplyExp exp, Compilation comp, Target target) {
+        if (Compilation.fullContinuations) {
+            CompileMisc.compileCallCCFull(exp, comp, target);
+        } else {
+            CompileMisc.compileCallCCPartial(exp, comp, target, this);
+        }
+    }
+
+    public Type getReturnType(Expression[] args) {
+        return Type.pointer_type;
+    }
 }
-
-/*
-class Continuation extends MethodProc
-{
-  Procedure frame;
-  int pc;
-
-  public void apply (CallContext stack)
-  {
-    Object result = Values.make(stack.args);
-    stack.pc = pc;
-    stack.proc = frame;
-    stack.result = result;
-  }
-}
-*/

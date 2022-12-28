@@ -1,3 +1,10 @@
+2015-07-07  Andrea Bernardini  <andrebask@gmail.com>
+
+	* Continuation.java:  New class. Extends Procedure1. Representation
+	of the continuation object.
+
+	* ContinuationHelpers.java:  New class. Support code.
+
 2020-11-14  Per Bothner  <per@bothner.com>
 
 	* DisplayFormat.java (schemeDisplayFormat): Set checkSharing.
