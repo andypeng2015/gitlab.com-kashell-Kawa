@@ -162,7 +162,7 @@
         string-trim string-trim-right string-trim-both
         string-unfold string-unfold-right
         string->utf16 string->utf16le string->utf16be
-        subtype?
+        subtype? super
         syntax-error syntax->expression syntax-body->expression
         syntax-column syntax-line syntax-object->datum syntax-source
         syntax quasisyntax

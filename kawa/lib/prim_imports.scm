@@ -31,7 +31,7 @@
  syntax->expression syntax-pair->expression syntax-body->expression
  sequence set! setter slot-ref slot-set! static-field string
  syntax syntax-case syntax-error syntax-rules
- this truncate-quotient truncate-remainder
+ this super truncate-quotient truncate-remainder
  u8vector u16vector u32vector u64vector URI
  vector vector-append with-compile-options
  = < > <= >=)
@@ -68,6 +68,7 @@
               (module_implements module-implements)))
 (import (only kawa.standard.module_static (module_static module-static)))
 (import (only kawa.standard.thisRef (thisSyntax this)))
+(import (only kawa.standard.superRef (superSyntax super)))
 (import (only kawa.standard.with_compile_options
               (with_compile_options with-compile-options)))
 (import (only (gnu kawa functions AddOp) (PLUS +) (MINUS -)))
